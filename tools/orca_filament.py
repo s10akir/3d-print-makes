@@ -105,7 +105,8 @@ def main():
     if overrides:
         note += " / 上書き: " + " ".join(f"{k}={v}" for k, v in overrides.items())
     filament = {k: merged[k] for k in FILAMENT_KEYS if k in merged}
-    filament.update(overrides)
+    # 同梱プリセットの値はリスト (フィラメントごと) が多いので、元がリストならリストで上書きする
+    filament.update({k: [v] if isinstance(merged.get(k), list) else v for k, v in overrides.items()})
     filament.update({
         "type": "filament", "from": "User", "instantiation": "true",
         "name": f"{preset} ({out.stem})", "inherits": preset,
