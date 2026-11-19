@@ -117,7 +117,7 @@ tools/orca_filament.py "Elegoo PLA Matte @EN4 Series" profiles/orca/filaments/ma
 | 名前 | 内容 |
 | --- | --- |
 | `rapid_pla_plus` | Elegoo Rapid PLA+ (GUI で流量など調整済み。`lib/printer.scad` の実測値はこれで測った) |
-| `matte_pla` | Elegoo PLA Matte (同梱の `@EN4 Series` を展開しただけ。未調整) |
+| `matte_pla` | Elegoo PLA Matte (同梱の `@EN4 Series` を展開し、流量を 0.95 に上書き) |
 
 ### フィラメントを替えたときの壁の確認
 
@@ -128,4 +128,16 @@ tools/orca_filament.py "Elegoo PLA Matte @EN4 Series" profiles/orca/filaments/ma
 make out/calib_wall_ring.gcode
 tools/gcode_steps.py out/calib_wall_ring.gcode out/calib_wall_ring_fan.gcode --fan 0.6:80 8:60 16:40 24:20
 tools/moonraker.sh print out/calib_wall_ring_fan.gcode
+```
+
+### フィラメントを替えたときの流量の確認
+
+`tools/flow_test.sh` は `models/calib_flow.scad` のブロックを流量の増減 (%) ごとに並べてスライスし、
+ブロックごとに押し出し量を変えた G-code を作る。最上面がいちばん平らでなめらかなブロックを選び、
+`filament_flow_ratio` に (1 + 増減/100) を掛ける。粗く (5% 刻み) 見てから細かく (2% 刻み) 詰める。
+
+```sh
+FILAMENT=matte_pla tools/flow_test.sh out/calib_flow_test.gcode            # -20〜+20% (5% 刻み)
+FILAMENT=matte_pla tools/flow_test.sh out/calib_flow_test.gcode -8 -6 -4 -2 0 2
+tools/moonraker.sh print out/calib_flow_test.gcode
 ```
