@@ -13,24 +13,36 @@ endif
 
 export OPENSCADPATH := $(CURDIR)/lib
 
-SRCS   := $(wildcard models/*.scad)
-MODELS := $(patsubst models/%.scad,$(OUT)/%.$(FORMAT),$(SRCS))
-PNGS   := $(patsubst models/%.scad,$(OUT)/%.png,$(SRCS))
+# プロジェクト直下が出力対象。各プロジェクトの lib/ は含めない。
+SRCS := $(wildcard models/*/*.scad)
+MODEL_DIRS := $(sort $(dir $(SRCS)))
+PROJECT_TARGETS := $(patsubst models/%/,project-%,$(MODEL_DIRS))
+NAMES := $(basename $(notdir $(SRCS)))
+ifneq ($(words $(NAMES)),$(words $(sort $(NAMES))))
+$(error 出力名が重複しています: $(sort $(foreach n,$(NAMES),$(if $(word 2,$(filter $(n),$(NAMES))),$(n)))))
+endif
+vpath %.scad $(MODEL_DIRS)
 
+outputs = $(addprefix $(OUT)/,$(addsuffix .$(FORMAT),$(basename $(notdir $(1)))))
 SCAD_FLAGS := --backend=$(BACKEND)
 PNG_FLAGS  := --autocenter --viewall --imgsize=1024,768 --colorscheme=Tomorrow
 
 .PHONY: all png clean status FORCE
-all: $(MODELS)
-png: $(PNGS)
+all: $(call outputs,$(SRCS))
+png: $(addprefix $(OUT)/,$(addsuffix .png,$(NAMES)))
 
-$(OUT)/%.stl: models/%.scad | $(OUT)
+# make project-grid40 などでプロジェクト単位にビルド
+.SECONDEXPANSION:
+.PHONY: $(PROJECT_TARGETS)
+$(PROJECT_TARGETS): project-%: $$(call outputs,$$(wildcard models/$$*/*.scad))
+
+$(OUT)/%.stl: %.scad | $(OUT)
 	$(OPENSCAD) $(SCAD_FLAGS) -d $@.d -o $@ $<
 
-$(OUT)/%.3mf: models/%.scad | $(OUT)
+$(OUT)/%.3mf: %.scad | $(OUT)
 	$(OPENSCAD) $(SCAD_FLAGS) -d $@.d -o $@ $<
 
-$(OUT)/%.png: models/%.scad | $(OUT)
+$(OUT)/%.png: %.scad | $(OUT)
 	$(OPENSCAD) $(SCAD_FLAGS) $(PNG_FLAGS) -d $@.d -o $@ $<
 
 # スライス (profiles/orca のプリセットと FILAMENT のフィラメントを使用)
@@ -40,7 +52,6 @@ FILAMENT_STAMP := $(OUT)/.filament
 $(FILAMENT_STAMP): FORCE | $(OUT)
 	@[ "$$(cat $@ 2>/dev/null)" = "$(FILAMENT)" ] || echo "$(FILAMENT)" > $@
 
-.SECONDEXPANSION:
 $(OUT)/%.gcode: $$(OUT)/$$(firstword $$(subst @, ,$$*)).stl $(PROFILES) $(FILAMENT_STAMP) tools/slice.sh
 	COPIES=$(or $(word 2,$(subst @, ,$*)),1) tools/slice.sh $< $@
 
@@ -63,4 +74,5 @@ clean:
 # 中間生成物 (STL) を自動削除しない
 .SECONDARY:
 
--include $(wildcard $(OUT)/*.d)
+# 移動前のソースを指す古い依存ファイルは読み込まない。
+-include $(foreach dep,$(wildcard $(OUT)/*.d),$(if $(filter $(SRCS),$(file <$(dep))),$(dep)))

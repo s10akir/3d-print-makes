@@ -4,7 +4,7 @@
 // 材料節約のため各面と尾根の側面は柱と上下の帯だけの窓枠 (尾根の頂点の半円は束の曲がりを決めるので残す)。
 // 印刷: 断面を下にして奥行き方向に積む。壁はすべて垂直で、窓の上辺だけがブリッジ
 // (test_span 以下になるよう柱を足す)。
-include <tissue_box.scad>
+include <lib/tissue_box.scad>
 
 /* [Test piece] */
 test_wall    = walls(2);  // 筒と尾根の壁

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 流量テストの G-code を作る。models/calib_flow.scad のブロックを、流量の増減 (%) をラベルにして
+# 流量テストの G-code を作る。models/calibration/calib_flow.scad のブロックを、流量の増減 (%) をラベルにして
 # 並べてスライスし、ブロックごとに押し出し量を (1 + 増減/100) 倍にする。
 #   tools/flow_test.sh <out.gcode> [増減% ...]      (既定: -20 -15 -10 -5 0 5 10 15 20)
 #   FILAMENT=matte_pla tools/flow_test.sh out/calib_flow_test.gcode -8 -6 -4 -2 0
@@ -18,7 +18,7 @@ FILAMENT=${FILAMENT:?FILAMENT にフィラメント名を指定してくださ�
 filament_json=$PROFILE_DIR/filaments/$FILAMENT.json
 [[ -f $filament_json ]] || { echo "no such filament preset: $filament_json" >&2; exit 1; }
 tools=$(dirname "$(realpath "$0")")
-model=$(realpath models/calib_flow.scad)
+model=$(realpath models/calibration/calib_flow.scad)
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

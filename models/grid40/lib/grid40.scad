@@ -1,8 +1,8 @@
 // grid40: 鉄板のスパイスラックに並べるユニットシリーズの共通規格。
 // 1 マス 40mm 角のグリッドで外形を揃え、底面にマグネットを埋めて貼り付ける。
-// シリーズのモデルは models/grid40_*.scad。
+// シリーズのモデルは models/grid40/grid40_*.scad。
 //
-// 使い方: `include <grid40.scad>` (BOSL2/std.scad と printer.scad も読み込む)
+// 使い方: `include <lib/grid40.scad>` (BOSL2/std.scad と printer.scad も読み込む)
 include <BOSL2/std.scad>
 include <printer.scad>
 

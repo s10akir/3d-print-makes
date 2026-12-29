@@ -2,7 +2,7 @@
 //
 // 印刷: 背面を下にして立てる。サポートなし。取り出し口は縦の壁の穴になり、上端は 45° に尖らせてある。
 // 印刷後、前の端の台座 4 か所に φ6×2 のマグネットを圧入する (蓋と引き合う向きに揃える)。
-include <tissue_box.scad>
+include <lib/tissue_box.scad>
 
 up(box_back + end_t) xrot(-90) tissue_box_body();
 

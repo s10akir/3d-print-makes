@@ -5,10 +5,18 @@ OpenSCAD で作る 3D プリント用モデル。
 ## 構成
 
 ```
-models/   モデル本体 (1 ファイル = 1 出力)
+models/
+  calibration/     流量・壁厚・マグネット圧入の試験片
+  examples/        動作確認と蝶番の使用例
+  grid40/          40 mm グリッドの収納
+  tissue_box_hex/  六角形ティッシュケース
 lib/      ライブラリ (BOSL2 は git submodule)
 out/      ビルド成果物 (git 管理外)
 ```
+
+新しいプロジェクトは `models/<プロジェクト名>/` を作り、直下に出力用の `.scad` を置く。
+専用の共通部品はその中の `lib/` に置き、複数プロジェクトで使う部品はルートの `lib/` に置く。
+出力先は共通の `out/` なので、出力用のファイル名は全プロジェクトで一意にする。
 
 ## セットアップ
 
@@ -24,35 +32,36 @@ OpenSCAD は開発版 AppImage (Manifold バックエンドが使えるもの) �
 ## 使い方
 
 ```sh
-make                # models/*.scad をすべて out/*.stl に出力
+make                # models/*/*.scad をすべて out/*.stl に出力
+make project-grid40 # grid40 一式だけ出力
 make FORMAT=3mf     # 3MF で出力
 make out/foo.stl    # 1 つだけ出力
 make png            # プレビュー画像を out/*.png に出力
 make clean
 ```
 
-GUI で編集するときは、このディレクトリで `openscad models/foo.scad` を起動する
+GUI で編集するときは、このディレクトリで `openscad models/examples/example.scad` を起動する
 (mise が `OPENSCADPATH=lib` を設定するので `include <BOSL2/std.scad>` が解決できる)。
 
 ## grid40 シリーズ
 
 鉄板のスパイスラックに並べるユニット群。1 マス 40mm 角のグリッドで外形を揃え
 (外形 = マス数 × 40 - 0.4mm)、底面に φ6×2mm マグネットを圧入して貼り付ける。
-共通の寸法と本体 (角丸・底の面取り・マグネット穴) は `lib/grid40.scad`。
+共通の寸法と本体 (角丸・底の面取り・マグネット穴) は `models/grid40/lib/grid40.scad`。
 
 | モデル | 内容 |
 | --- | --- |
 | `grid40_jar35` | φ35 寸胴瓶 (GABAN のスパイス瓶など) の位置決めプレート |
 | `grid40_bin` | 上が開いただけの小物入れ (既定 3×1, 高さ 50mm) |
 
-新しいユニットは `include <grid40.scad>` して `diff() grid40_body(cols, rows, h) ...` に
+新しいユニットは `include <lib/grid40.scad>` して `diff() grid40_body(cols, rows, h) ...` に
 削る形を足して作る。マグネットの極性はシリーズ全体で揃えること。
 
-## ティッシュケース
+## 六角形ティッシュケース
 
 ソフトパック (190×100×55mm, 200 組) を丸ごと詰め替えるケース。断面が正六角形の横倒しの角柱で、
 床の尾根に束を山形にかぶせ、天面の口から取り出す (残りが減っても頂点が口の近くに残る)。
-寸法と形の共通部分は `lib/tissue_box.scad`。
+寸法と形の共通部分は `models/tissue_box_hex/lib/tissue_box.scad`。
 
 | モデル | 内容 |
 | --- | --- |
@@ -64,7 +73,7 @@ GUI で編集するときは、このディレクトリで `openscad models/foo.
 
 `lib/hinge.scad` は平置きで刷ったまま回るプリントインプレイスの蝶番 (サポート不要)。節の端の 45° の
 円錐が隣の節に噛み合うので、軸を別に通さなくても抜けない。すき間ごとの実測はファイルの先頭にある。
-`models/hinge_demo.scad` が使い方の見本 (40mm, 9 分)。
+`models/examples/hinge_demo.scad` が使い方の見本 (40mm, 9 分)。
 
 ## スライスと印刷
 
@@ -128,7 +137,7 @@ tools/orca_filament.py "Elegoo PLA Matte @EN4 Series" profiles/orca/filaments/ma
 
 ### フィラメントを替えたときの壁の確認
 
-`models/calib_wall_ring.scad` は 2 ラインの壁の筒 (1 周の長さは tissue_box と同じ)。
+`models/calibration/calib_wall_ring.scad` は 2 ラインの壁の筒 (1 周の長さは tissue_box と同じ)。
 `tools/gcode_steps.py` で高さごとにファンや温度を変えて刷り、段ごとに 2 本の線の融着を比べる。
 
 ```sh
@@ -139,7 +148,7 @@ tools/moonraker.sh print out/calib_wall_ring_fan.gcode
 
 ### フィラメントを替えたときの流量の確認
 
-`tools/flow_test.sh` は `models/calib_flow.scad` のブロックを流量の増減 (%) ごとに並べてスライスし、
+`tools/flow_test.sh` は `models/calibration/calib_flow.scad` のブロックを流量の増減 (%) ごとに並べてスライスし、
 ブロックごとに押し出し量を変えた G-code を作る。最上面がいちばん平らでなめらかなブロックを選び、
 `filament_flow_ratio` に (1 + 増減/100) を掛ける。粗く (5% 刻み) 見てから細かく (2% 刻み) 詰める。
 
