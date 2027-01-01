@@ -64,13 +64,9 @@ GUI で編集するときは、このディレクトリで `openscad models/exam
 
 | モデル | 内容 |
 | --- | --- |
-| `tissue_box_flat_body` / `tissue_box_flat_lid` | 底面蓋案。天面と底面をそれぞれ下にして別々に印刷（ブリムなし） |
-| `tissue_box_flat_seat` | 底蓋のくぼみ 1 枚分。ブリッジとシートの収まりを確認 |
+| `tissue_box_flat_body` / `tissue_box_flat_lid_strong` | 指掛けなしの本体と強化底蓋。天面と底面をそれぞれ下にして別々に印刷（ブリムなし） |
+| `tissue_box_flat_pair` | 本体と強化底蓋の同時印刷用。部品間は 0.28 mm で溶着に注意 |
 | `tissue_box_tray` / `tissue_box_cover` | 短辺蓋案。本体と標準蓋（長辺の突条は受け 78 mm、蓋 42 mm） |
-| `tissue_box_snap_four` / `tissue_box_cover_easy` | 4 辺保持の試験片と、短辺の掛かりを浅くした比較用の蓋 |
-| `tissue_box_snap_test` | 補充口と肉抜きした蓋のセット |
-| `tissue_box_rect_test` | 通常の蓋と組み合わせる補充口のみ |
-| `tissue_box_sheet_test` | マグネットシートの貼付面 |
 
 ## 六角形ティッシュケース
 

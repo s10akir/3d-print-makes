@@ -40,7 +40,6 @@ bottom = -half_h - wall - sheet.z;
 rise = fit_clearance + bite;
 crest = rib_z + ramp;
 rib_end = crest + land + lead;
-test_l = layers_up(rim_h + 18);
 assert(corner_gap > rim_t + fit_clearance && inner.z > 2 * corner_gap);
 assert(rib_span > 0 && rib_span < inner.y - 2 * corner_gap);
 assert(side_span >= 0 && side_start + side_span <= half_h - corner_gap);
@@ -101,20 +100,18 @@ module outlet() {
                  [r, l-c], [r-c, l], [-r+c, l], [-r, l-c]], wall + 2);
 }
 
-module rect_tray(test = false, catch_height = bead) {
+module rect_tray(catch_height = bead) {
     echo(inner = inner, outer = [end + plate, section.x, section.y]);
     if (max([section.x, section.y, end] - build_volume) > 0)
         echo("造形範囲を確認してください", build_volume);
-    h = test ? test_l : end;
+    h = end;
     difference() {
         translate([-section.x/2, bottom, 0]) cube([section.x, section.y, h]);
-        translate([-half_d, -half_h, test ? -1 : plate]) cube([inner.y, inner.z, h + 2]);
+        translate([-half_d, -half_h, plate]) cube([inner.y, inner.z, h + 2]);
         both_sides() translate([half_d, 0, h]) rotate([0, 90, 0])
             cylinder(r = grip, h = 2 * wall + 2, center = true, $fn = 64);
-        if (!test) {
-            outlet();
-            sheet_seats();
-        }
+        outlet();
+        sheet_seats();
     }
     translate([0, 0, h]) mirror([0, 0, 1]) catches(catch_height);
 }
@@ -167,32 +164,5 @@ module rect_cover(closed = false, recess = 0, side_rise = rise) {
             profile(rib_shape(rise), rib_span);
             profile(rib_shape(side_rise), side_span);
         }
-    }
-}
-
-// 縁の奥に指掛かりの半径分だけ残す。本体と突条の積層位置を揃える。
-module snap_receiver(catch_height = bead) {
-    cut_z = floor((end - rim_h - grip) / layer_height) * layer_height;
-    assert(cut_z > plate && catch_height > rim_gap - rise);
-    // 試験片では閉じた状態でも突条が縁を押す寸法を許す。
-    assert(rib_z > 2 * catch_height + land && catch_height < half_h);
-    translate([0, 0, -cut_z]) intersection() {
-        rect_tray(catch_height = catch_height);
-        translate([-section.x/2 - 1, bottom - 1, cut_z])
-            cube([section.x + 2, section.y + 2, end - cut_z + 1]);
-    }
-}
-
-// 縁の根元を残し、突条の中央をつなぐ桟で上下の縁が寄るのを抑える。
-module snap_cover(closed = false) {
-    margin = 3.5;  // 本体内壁から窓まで
-    brace = walls(6);
-    window_w = half_d - margin - brace/2;
-    assert(window_w > 0 && margin > rim_gap + rim_t + 0.6);
-
-    difference() {
-        rect_cover(closed);
-        both_sides() translate([brace/2, -half_h + margin, -1])
-            cube([window_w, inner.z - 2*margin, plate + 2]);
     }
 }

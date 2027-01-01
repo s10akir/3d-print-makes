@@ -1,4 +1,4 @@
-// 4 辺版の試験片と本体で共用する寸法
+// 4 辺で保持する本体と蓋の共通寸法
 include <low_fit.scad>
 rib_span = 78;
 side_span = 17;

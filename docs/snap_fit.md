@@ -2,8 +2,8 @@
 
 **組んだ後にめったに外さない箱形パーツの接合候補。** ティッシュケースの試験片では
 四辺がしっかりかみ合い、指を掛ける場所が小さいと手で外すのに苦労した。取り外し自体はできた。
-再現用のモデルは [tissue_box_snap_four](../models/tissue_box_rect/tissue_box_snap_four.scad)。
-`make out/tissue_box_snap_four.stl` で肉抜きした蓋と短い受けを一緒に出力できる。
+試験片 `tissue_box_snap_four` のソースは Git のコミット `3f62cf0` に残している。
+
 
 ## 試験片で効いた変更
 
