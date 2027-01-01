@@ -10,6 +10,7 @@ models/
   examples/        動作確認と蝶番の使用例
   grid40/          40 mm グリッドの収納
   tissue_box_hex/  六角形ティッシュケース
+  tissue_box_rect/ 直方体ティッシュケース
 lib/      ライブラリ (BOSL2 は git submodule)
 out/      ビルド成果物 (git 管理外)
 ```
@@ -33,7 +34,7 @@ OpenSCAD は開発版 AppImage (Manifold バックエンドが使えるもの) �
 
 ```sh
 make                # models/*/*.scad をすべて out/*.stl に出力
-make project-grid40 # grid40 一式だけ出力
+make project-tissue_box_rect  # 直方体ケース一式だけ出力
 make FORMAT=3mf     # 3MF で出力
 make out/foo.stl    # 1 つだけ出力
 make png            # プレビュー画像を out/*.png に出力
@@ -56,6 +57,20 @@ GUI で編集するときは、このディレクトリで `openscad models/exam
 
 新しいユニットは `include <lib/grid40.scad>` して `diff() grid40_body(cols, rows, h) ...` に
 削る形を足して作る。マグネットの極性はシリーズ全体で揃えること。
+
+## 直方体ティッシュケース
+
+[直方体ケース](models/tissue_box_rect/) には底面蓋と短辺蓋の 2 案がある。設計寸法と試験方法は [fit.md](models/tissue_box_rect/fit.md) にまとめている。
+
+| モデル | 内容 |
+| --- | --- |
+| `tissue_box_flat_body` / `tissue_box_flat_lid` | 底面蓋案。天面と底面をそれぞれ下にして別々に印刷（ブリムなし） |
+| `tissue_box_flat_seat` | 底蓋のくぼみ 1 枚分。ブリッジとシートの収まりを確認 |
+| `tissue_box_tray` / `tissue_box_cover` | 短辺蓋案。本体と標準蓋（長辺の突条は受け 78 mm、蓋 42 mm） |
+| `tissue_box_snap_four` / `tissue_box_cover_easy` | 4 辺保持の試験片と、短辺の掛かりを浅くした比較用の蓋 |
+| `tissue_box_snap_test` | 補充口と肉抜きした蓋のセット |
+| `tissue_box_rect_test` | 通常の蓋と組み合わせる補充口のみ |
+| `tissue_box_sheet_test` | マグネットシートの貼付面 |
 
 ## 六角形ティッシュケース
 
@@ -97,6 +112,10 @@ make FILAMENT=rapid_pla_plus print-foo   # 別のフィラメントのプリセ�
 小物は時間が個数にほぼ比例する (1×1 の grid40_jar35: 1 個 11 分 / 9 個 1h36m / 16 個 2h52m) ので、
 まとめる利点は段取りが 1 回で済むことくらい。G-code は EXCLUDE_OBJECT 付きなので、
 失敗した 1 個だけ Fluidd から除外して続行できる。
+
+## 分割パーツの接合
+
+[四辺のスナップフィット](docs/snap_fit.md) に、PLA Matte で強く保持できた試験片の寸法と再現方法をまとめた。
 
 ## 設計メモ (0.6mm ノズル / Rapid PLA+ での実測・試作から)
 

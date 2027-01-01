@@ -52,6 +52,11 @@ FILAMENT_STAMP := $(OUT)/.filament
 $(FILAMENT_STAMP): FORCE | $(OUT)
 	@[ "$$(cat $@ 2>/dev/null)" = "$(FILAMENT)" ] || echo "$(FILAMENT)" > $@
 
+# 底面開閉式は長辺 222.35 mm。自動ブリムがベッドからはみ出すため個別指定。
+$(OUT)/tissue_box_flat_body.gcode $(OUT)/tissue_box_flat_lid.gcode \
+$(OUT)/tissue_box_flat_body_reinforced.gcode $(OUT)/tissue_box_flat_lid_reinforced.gcode \
+$(OUT)/tissue_box_flat_lid_strong.gcode $(OUT)/tissue_box_flat_pair.gcode: export NO_BRIM := 1
+
 $(OUT)/%.gcode: $$(OUT)/$$(firstword $$(subst @, ,$$*)).stl $(PROFILES) $(FILAMENT_STAMP) tools/slice.sh
 	COPIES=$(or $(word 2,$(subst @, ,$*)),1) tools/slice.sh $< $@
 
